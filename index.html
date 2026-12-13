@@ -15,7 +15,7 @@ main{max-width:1080px;margin:0 auto;padding:28px 18px 48px}
 .header .title{text-align:center;flex:1 1 auto;min-width:0}
 h1{margin:0;font-size:clamp(28px,5vw,44px);letter-spacing:-.03em;color:#fff}.sub{color:var(--muted);margin:8px 0 0}
 .selector{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.selector button{border:1px solid var(--line);background:#161c2b;color:var(--ink);border-radius:999px;padding:8px 13px;cursor:pointer;font:inherit;font-weight:650}.selector button[aria-pressed="true"]{background:#f5c518;color:#111;border-color:#f5c518}.selector button.asas-de-aco[aria-pressed="true"]{background:#c62828;color:#fff;border-color:#c62828}
-.period{font-weight:800;font-size:20px;margin:18px 0 10px;color:#fff}.table-wrap{border:3px solid #fff;border-radius:18px;overflow:hidden;background:#0a2a6b;box-shadow:0 14px 34px rgba(0,0,0,.5);color:#172033}
+.period{font-weight:800;font-size:20px;margin:18px 0 10px;color:#fff}.period .asas-label{color:#ff6b6b}.table-wrap{border:3px solid #fff;border-radius:18px;overflow:hidden;background:#0a2a6b;box-shadow:0 14px 34px rgba(0,0,0,.5);color:#172033}
 table{width:100%;border-collapse:collapse;font-size:clamp(15px,2.4vw,19px)}th{background:#0a2a6b;color:#fff;text-align:left;padding:13px 16px;border-bottom:3px solid #fff}td{padding:11px 16px;border-top:2px solid #fff;border-right:2px solid #fff}th:last-child,td:last-child{text-align:right;font-variant-numeric:tabular-nums;border-right:0}.pos{width:76px;font-weight:800}.zone-green td{background:var(--green)}.zone-yellow td{background:var(--yellow)}.zone-red td{background:var(--red)}tr.cipmoto td{font-weight:900;box-shadow:inset 0 2px 0 #000,inset 0 -2px 0 #000}tr.cipmoto td:first-child{box-shadow:inset 3px 0 0 #000,inset 0 2px 0 #000,inset 0 -2px 0 #000}tr.cipmoto td:last-child{box-shadow:inset -3px 0 0 #000,inset 0 2px 0 #000,inset 0 -2px 0 #000}tfoot td{background:#0a2a6b;color:#fff;font-weight:900}
 .charts{display:grid;grid-template-columns:1.25fr .75fr;gap:18px;margin-top:22px}.card{background:var(--card);border:1px solid var(--line);border-radius:0;padding:18px}.card h2{font-size:17px;margin:0 0 14px;color:#fff}.bar-row{display:grid;grid-template-columns:92px 1fr 42px;gap:9px;align-items:center;margin:6px 0;font-size:13px}.bar-track{height:15px;background:#232d45;border-radius:0;overflow:hidden}.bar{height:100%;background:var(--blue);border-radius:0}.bar.cipmoto{background:#000;box-shadow:inset 0 0 0 1px #f5c518}.bar-row strong{text-align:right}
 .pie-wrap{display:flex;gap:16px;align-items:center}.pie{width:190px;height:190px;flex:0 0 auto}.legend{font-size:12.5px;display:grid;gap:4px;color:var(--ink)}.legend span{display:flex;gap:7px;align-items:center}.swatch{width:11px;height:11px;border-radius:0;display:inline-block;flex:0 0 auto}
@@ -92,11 +92,12 @@ table{width:100%;border-collapse:collapse;font-size:clamp(15px,2.4vw,19px)}th{ba
 const SHEET_ID='1l5GlJZI2JKAlcfDLvN1fQDqIXgLB3f_8tNjhmKdrDbI';
 const MONTHS=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
 const DEC_FRACTION=11/31;
+const ASAS_DE_ACO={3:'26 armas no dia da operação (24/04) + 1 artesanal',7:'36 armas no dia da operação (28/08)'};
 let units=JSON.parse(document.getElementById('fallbackData').textContent);
 let period={label:'ANO TODO 2026',months:[0,1,2,3,4,5,6,7,8,9,10,11]};
 const periods=[
  {label:'Ano todo',title:'ANO TODO 2026',months:[0,1,2,3,4,5,6,7,8,9,10,11]},
- ...MONTHS.map((m,i)=>({label:m+(i===11?'*':''),title:m+(i===11?'* — PARCIAL ATÉ 11/12':''),months:[i]})),
+ ...MONTHS.map((m,i)=>({label:m+(i===11?'*':''),title:m+(i===11?'* — PARCIAL ATÉ 11/12':''),months:[i],asas:ASAS_DE_ACO[i]})),
  ...MONTHS.map((m,i)=>({label:'Acum. '+m,title:'ACUMULADO ATÉ '+m+(i===11?'*':''),months:Array.from({length:i+1},(_,k)=>k)})),
  {label:'1º tri',title:'1º TRIMESTRE',months:[0,1,2]},{label:'2º tri',title:'2º TRIMESTRE',months:[3,4,5]},
  {label:'3º tri',title:'3º TRIMESTRE',months:[6,7,8]},{label:'4º tri',title:'4º TRIMESTRE*',months:[9,10,11]},
@@ -122,7 +123,9 @@ function render(){
  const rows=values(), total=rows.reduce((s,r)=>s+r.qtd,0), totalMeta=rows.reduce((s,r)=>s+r.meta,0);
  const totalProjection=rows.reduce((s,r)=>s+r.projection,0), cip=rows.find(r=>r.name==='CIPMOTO');
  const cipPos=rows.indexOf(cip)+1;
- document.getElementById('periodTitle').textContent=period.title;
+ const periodTitle=document.getElementById('periodTitle');
+ if(period.asas) periodTitle.innerHTML=`${period.title} / <span class="asas-label">Asas de Aço — ${period.asas}</span>`;
+ else periodTitle.textContent=period.title;
  document.getElementById('barTitle').textContent='QTD ARMAS — '+period.title;
  document.getElementById('pieTitle').textContent='PARTICIPAÇÃO — '+period.title;
  document.getElementById('rankBody').innerHTML=rows.map((r,i)=>`<tr class="${zone(i+1)}${r.name==='CIPMOTO'?' cipmoto':''}"><td class="pos">${i+1}º</td><td>${r.name}</td><td>${fmt(r.qtd)}</td></tr>`).join('');
