@@ -110,7 +110,7 @@ function values(){
   const meta=u.meta*period.months.length/12;
   const projection=qtd/elapsed(period.months)*period.months.length;
   return {...u,qtd,meta,projection};
- }).sort((a,b)=>b.qtd-a.qtd||a.name.localeCompare(b.name,'pt-BR'));
+ }).sort((a,b)=>b.qtd-a.qtd||(a.name==='CIPMOTO'?-1:b.name==='CIPMOTO'?1:a.name.localeCompare(b.name,'pt-BR')));
 }
 function zone(pos){return pos<=3?'zone-green':pos<=5?'zone-yellow':'zone-red'}
 function piePath(cx,cy,r,start,end){
