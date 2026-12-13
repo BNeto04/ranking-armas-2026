@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ranking de Armas 2026</title>
+<meta name="description" content="Ranking DIRESP de armas industriais apreendidas em 2026, com CIPMOTO em destaque.">
+<style>
+:root{--ink:#172033;--muted:#5b6577;--line:#d9dee8;--blue:#2563eb;--green:#bfe8c8;--yellow:#fff0a8;--red:#f6c1c1;--card:#fff;--bg:#f3f5f9}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1080px;margin:0 auto;padding:28px 18px 48px}h1{margin:0;font-size:clamp(28px,5vw,44px);letter-spacing:-.03em}.sub{color:var(--muted);margin:8px 0 20px}
+.selector{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.selector button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;cursor:pointer;font:inherit;font-weight:650}.selector button[aria-pressed="true"]{background:#172033;color:#fff;border-color:#172033}
+.period{font-weight:800;font-size:20px;margin:18px 0 10px}.table-wrap{border:2px solid #172033;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 10px 28px rgba(23,32,51,.10)}
+table{width:100%;border-collapse:collapse;font-size:clamp(15px,2.4vw,19px)}th{background:#172033;color:#fff;text-align:left;padding:13px 16px}td{padding:11px 16px;border-top:1px solid rgba(23,32,51,.14)}th:last-child,td:last-child{text-align:right;font-variant-numeric:tabular-nums}.pos{width:76px;font-weight:800}.zone-green td{background:var(--green)}.zone-yellow td{background:var(--yellow)}.zone-red td{background:var(--red)}tr.cipmoto td{font-weight:900;box-shadow:inset 0 2px 0 #000,inset 0 -2px 0 #000}tr.cipmoto td:first-child{box-shadow:inset 3px 0 0 #000,inset 0 2px 0 #000,inset 0 -2px 0 #000}tr.cipmoto td:last-child{box-shadow:inset -3px 0 0 #000,inset 0 2px 0 #000,inset 0 -2px 0 #000}tfoot td{background:#e9edf5;font-weight:900}
+.charts{display:grid;grid-template-columns:1.25fr .75fr;gap:18px;margin-top:22px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}.card h2{font-size:17px;margin:0 0 14px}.bar-row{display:grid;grid-template-columns:92px 1fr 42px;gap:9px;align-items:center;margin:6px 0;font-size:13px}.bar-track{height:15px;background:#e8edf6;border-radius:999px;overflow:hidden}.bar{height:100%;background:var(--blue);border-radius:999px}.bar.cipmoto{background:#000}.bar-row strong{text-align:right}
+.pie-wrap{display:flex;gap:16px;align-items:center}.pie{width:190px;height:190px;flex:0 0 auto}.legend{font-size:12.5px;display:grid;gap:4px}.legend span{display:flex;gap:7px;align-items:center}.swatch{width:11px;height:11px;border-radius:3px;display:inline-block;flex:0 0 auto}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:18px}.metric{font-size:34px;font-weight:900;letter-spacing:-.03em}.label{color:var(--muted);font-weight:700}.note{color:var(--muted);line-height:1.55}.source{font-size:13px;color:var(--muted);margin-top:14px}.details{margin-top:18px}.details table{font-size:14px}.details th{background:#e9edf5;color:var(--ink)}
+@media(max-width:820px){.charts,.grid{grid-template-columns:1fr}.pie-wrap{align-items:flex-start}.legend{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Ranking de Armas 2026</h1>
+  <p class="sub">Armas industriais apreendidas · Fonte DIRESP · dezembro parcial até 11/12/2026</p>
+
+  <nav class="selector" id="selector" aria-label="Período"></nav>
+  <div class="period" id="periodTitle">ANO TODO 2026</div>
+
+  <section class="table-wrap" aria-label="Tabela do ranking">
+    <table>
+      <thead><tr><th>R</th><th>OME</th><th>QTD ARMAS</th></tr></thead>
+      <tbody id="rankBody"></tbody>
+      <tfoot><tr><td></td><td>TOTAL</td><td id="rankTotal">—</td></tr></tfoot>
+    </table>
+  </section>
+  <p class="source" id="sourceNote">Carregando dados da planilha Google…</p>
+
+  <section class="charts">
+    <div class="card"><h2 id="barTitle">QTD ARMAS</h2><div id="bars"></div></div>
+    <div class="card"><h2 id="pieTitle">Participação</h2><div class="pie-wrap"><svg class="pie" id="pie" viewBox="0 0 200 200" role="img" aria-label="Gráfico de pizza por unidade"></svg><div class="legend" id="legend"></div></div></div>
+  </section>
+
+  <section class="grid">
+    <div class="card"><div class="label">CIPMOTO no período</div><div class="metric" id="cipValue">—</div><p class="note" id="cipMeta"></p></div>
+    <div class="card"><div class="label">Meta e projeção CIPMOTO</div><div class="metric" id="cipProjection">—</div><p class="note" id="cipProjectionNote"></p></div>
+    <div class="card"><div class="label">Total geral</div><div class="metric" id="allValue">—</div><p class="note" id="allMeta"></p></div>
+  </section>
+
+  <section class="card details">
+    <h2>Meta e projeção por unidade</h2>
+    <div style="overflow-x:auto"><table><thead><tr><th>OME</th><th>QTD</th><th>Meta do período</th><th>% da meta</th><th>Projeção do período</th></tr></thead><tbody id="detailBody"></tbody></table></div>
+  </section>
+
+  <section class="grid">
+    <div class="card"><h2>Pendências documentais</h2><div class="metric">74</div><p class="note">Pendências anotadas na lista até 01/10/2026. Meta: <strong>pendência documental zero</strong>. Arma com problema de documento continua contando no total, mas a pendência fica visível.</p></div>
+    <div class="card"><h2>Conferência</h2><p class="note">Banco interno: 338. DIRESP: <strong>336</strong>. A DIRESP confere também os BOs complementares e prevalece em divergência; o placar só sobe após ela corrigir e as fontes convergirem.</p></div>
+    <div class="card"><h2>Meta interna CIPMOTO</h2><div class="metric">365</div><p class="note" id="internalGoal"></p></div>
+  </section>
+</main>
+
+<script id="fallbackData" type="application/json">
+[
+{"name":"1º BIESP","months":[18,13,21,14,18,19,18,17,28,9,15,9],"meta":205},
+{"name":"2º BIESP","months":[12,17,12,9,10,9,10,12,12,16,17,7],"meta":122},
+{"name":"BEPI","months":[14,25,25,38,24,27,28,25,27,42,21,2],"meta":287},
+{"name":"BOPE","months":[1,5,2,2,7,9,2,2,0,2,2,3],"meta":34},
+{"name":"BPCHOQUE","months":[2,1,1,2,2,1,1,1,1,1,1,2],"meta":34},
+{"name":"BPGD","months":[6,4,6,5,6,5,7,7,7,5,7,2],"meta":89},
+{"name":"BPRP","months":[11,9,14,17,21,17,27,24,22,28,27,7],"meta":149},
+{"name":"BPRV","months":[14,12,9,10,15,13,14,12,9,10,19,3],"meta":187},
+{"name":"BPTRAN","months":[6,5,2,7,6,2,4,5,10,5,8,5],"meta":63},
+{"name":"BPTUR","months":[2,3,0,2,4,1,2,1,1,0,1,0],"meta":17},
+{"name":"CIPCÃES","months":[3,0,2,0,1,1,1,2,0,1,0,1],"meta":30},
+{"name":"CIPMOTO","months":[17,24,23,40,27,21,31,49,30,43,24,7],"meta":276},
+{"name":"BPA","months":[10,12,10,10,9,10,10,13,12,12,23,7],"meta":144},
+{"name":"RPMON","months":[2,3,2,1,1,1,1,2,1,1,1,0],"meta":12}
+]
+</script>
+<script>
+const SHEET_ID='1l5GlJZI2JKAlcfDLvN1fQDqIXgLB3f_8tNjhmKdrDbI';
+const MONTHS=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
+const DEC_FRACTION=11/31;
+let units=JSON.parse(document.getElementById('fallbackData').textContent);
+let period={label:'ANO TODO 2026',months:[0,1,2,3,4,5,6,7,8,9,10,11]};
+const periods=[
+ {label:'Ano todo',title:'ANO TODO 2026',months:[0,1,2,3,4,5,6,7,8,9,10,11]},
+ ...MONTHS.map((m,i)=>({label:m+(i===11?'*':''),title:m+(i===11?'* — PARCIAL ATÉ 11/12':''),months:[i]})),
+ ...MONTHS.map((m,i)=>({label:'Acum. '+m,title:'ACUMULADO ATÉ '+m+(i===11?'*':''),months:Array.from({length:i+1},(_,k)=>k)})),
+ {label:'1º tri',title:'1º TRIMESTRE',months:[0,1,2]},{label:'2º tri',title:'2º TRIMESTRE',months:[3,4,5]},
+ {label:'3º tri',title:'3º TRIMESTRE',months:[6,7,8]},{label:'4º tri',title:'4º TRIMESTRE*',months:[9,10,11]},
+ {label:'1º sem',title:'1º SEMESTRE',months:[0,1,2,3,4,5]},{label:'2º sem',title:'2º SEMESTRE*',months:[6,7,8,9,10,11]}
+];
+const fmt=n=>Math.round(n).toLocaleString('pt-BR');
+const fmt1=n=>n.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
+function elapsed(months){return months.reduce((s,m)=>s+(m===11?DEC_FRACTION:1),0)}
+function values(){
+ return units.map(u=>{
+  const qtd=period.months.reduce((s,m)=>s+(Number(u.months[m])||0),0);
+  const meta=u.meta*period.months.length/12;
+  const projection=qtd/elapsed(period.months)*period.months.length;
+  return {...u,qtd,meta,projection};
+ }).sort((a,b)=>b.qtd-a.qtd||a.name.localeCompare(b.name,'pt-BR'));
+}
+function zone(pos){return pos<=3?'zone-green':pos<=5?'zone-yellow':'zone-red'}
+function piePath(cx,cy,r,start,end){
+ const p=a=>[cx+r*Math.cos(a),cy+r*Math.sin(a)];const [x1,y1]=p(start),[x2,y2]=p(end);
+ return `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${end-start>Math.PI?1:0} 1 ${x2} ${y2} Z`;
+}
+function render(){
+ const rows=values(), total=rows.reduce((s,r)=>s+r.qtd,0), totalMeta=rows.reduce((s,r)=>s+r.meta,0);
+ const totalProjection=rows.reduce((s,r)=>s+r.projection,0), cip=rows.find(r=>r.name==='CIPMOTO');
+ const cipPos=rows.indexOf(cip)+1;
+ document.getElementById('periodTitle').textContent=period.title;
+ document.getElementById('barTitle').textContent='QTD ARMAS — '+period.title;
+ document.getElementById('pieTitle').textContent='PARTICIPAÇÃO — '+period.title;
+ document.getElementById('rankBody').innerHTML=rows.map((r,i)=>`<tr class="${zone(i+1)}${r.name==='CIPMOTO'?' cipmoto':''}"><td class="pos">${i+1}º</td><td>${r.name}</td><td>${fmt(r.qtd)}</td></tr>`).join('');
+ document.getElementById('rankTotal').textContent=fmt(total);
+ const max=Math.max(...rows.map(r=>r.qtd),1);
+ document.getElementById('bars').innerHTML=rows.map(r=>`<div class="bar-row"><span>${r.name}</span><div class="bar-track"><div class="bar${r.name==='CIPMOTO'?' cipmoto':''}" style="width:${r.qtd/max*100}%"></div></div><strong>${fmt(r.qtd)}</strong></div>`).join('');
+ const palette=['#2563eb','#60a5fa','#93c5fd','#1d4ed8','#38bdf8','#64748b','#94a3b8','#334155','#7dd3fc','#475569','#bfdbfe','#0ea5e9','#cbd5e1','#1e40af'];
+ let angle=-Math.PI/2, paths='', legend='';
+ rows.forEach((r,i)=>{
+  const share=total?r.qtd/total:0, next=angle+share*Math.PI*2, color=r.name==='CIPMOTO'?'#000':palette[i%palette.length];
+  if(share>0) paths+=`<path d="${piePath(100,100,92,angle,next)}" fill="${color}" stroke="#fff" stroke-width="1.5"><title>${r.name}: ${fmt(r.qtd)} (${fmt1(share*100)}%)</title></path>`;
+  legend+=`<span><i class="swatch" style="background:${color}"></i>${r.name} ${fmt1(share*100)}%</span>`;
+  angle=next;
+ });
+ document.getElementById('pie').innerHTML=paths;
+ document.getElementById('legend').innerHTML=legend;
+ document.getElementById('cipValue').textContent=fmt(cip.qtd);
+ document.getElementById('cipMeta').textContent=`${cipPos}º no período · meta ${fmt1(cip.meta)} · ${fmt1(cip.qtd/cip.meta*100)}% da meta`;
+ document.getElementById('cipProjection').textContent=fmt(cip.projection);
+ document.getElementById('cipProjectionNote').textContent=period.months.includes(11)?'Projeção linear do período, considerando dezembro até 11/12.':'Período fechado: projeção igual ao realizado.';
+ document.getElementById('allValue').textContent=fmt(total);
+ document.getElementById('allMeta').textContent=`Meta do período ${fmt1(totalMeta)} · ${fmt1(total/totalMeta*100)}% · projeção ${fmt(totalProjection)}`;
+ document.getElementById('detailBody').innerHTML=rows.map(r=>`<tr${r.name==='CIPMOTO'?' style="font-weight:900"':''}><td>${r.name}</td><td>${fmt(r.qtd)}</td><td>${fmt1(r.meta)}</td><td>${fmt1(r.qtd/r.meta*100)}%</td><td>${fmt(r.projection)}</td></tr>`).join('');
+ const annualCip=units.find(u=>u.name==='CIPMOTO').months.reduce((a,b)=>a+b,0);
+ document.getElementById('internalGoal').textContent=`CIPMOTO ${fmt(annualCip)} no ano pelo dado atual; faltam ${fmt(Math.max(0,365-annualCip))} para 365.`;
+}
+const selector=document.getElementById('selector');
+periods.forEach((p,i)=>{
+ const b=document.createElement('button');b.type='button';b.textContent=p.label;b.setAttribute('aria-pressed',i===0?'true':'false');
+ b.onclick=()=>{period=p;[...selector.children].forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');render()};
+ selector.appendChild(b);
+});
+render();
+async function loadSheet(){
+ const url=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent('Mensal e Metas')}`;
+ try{
+  const text=await (await fetch(url,{cache:'no-store'})).text();
+  const json=JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1));
+  const byName=new Map(units.map(u=>[u.name,u]));
+  let found=0;
+  for(const row of json.table.rows){
+   const cells=row.c||[], name=cells[0]?.v;
+   if(!byName.has(name)) continue;
+   const months=cells.slice(1,13).map(c=>Number(c?.v)||0);
+   const meta=Number(cells[14]?.v);
+   if(months.length===12&&meta>0){byName.get(name).months=months;byName.get(name).meta=meta;found++}
+  }
+  if(found!==units.length) throw new Error('linhas incompletas');
+  document.getElementById('sourceNote').textContent='Fonte ao vivo: planilha Google “Mensal e Metas”. Atualizou a planilha, atualizou a página.';
+  render();
+ }catch(e){
+  document.getElementById('sourceNote').textContent='Fonte de reserva: dados DIRESP conferidos em 13/12/2026, embutidos na página. A leitura ao vivo da planilha falhou.';
+ }
+}
+loadSheet();
+</script>
+</body>
+</html>
