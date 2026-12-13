@@ -14,7 +14,7 @@ main{max-width:1080px;margin:0 auto;padding:28px 18px 48px}
 .header .eagle{height:118px;width:auto;flex:0 0 auto;filter:drop-shadow(0 8px 18px rgba(0,0,0,.55))}
 .header .title{text-align:center;flex:1 1 auto;min-width:0}
 h1{margin:0;font-size:clamp(28px,5vw,44px);letter-spacing:-.03em;color:#fff}.sub{color:var(--muted);margin:8px 0 0}
-.selector{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.selector button{border:1px solid var(--line);background:#161c2b;color:var(--ink);border-radius:999px;padding:8px 13px;cursor:pointer;font:inherit;font-weight:650}.selector button[aria-pressed="true"]{background:#f5c518;color:#111;border-color:#f5c518}
+.selector{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.selector button{border:1px solid var(--line);background:#161c2b;color:var(--ink);border-radius:999px;padding:8px 13px;cursor:pointer;font:inherit;font-weight:650}.selector button[aria-pressed="true"]{background:#f5c518;color:#111;border-color:#f5c518}.selector button.asas-de-aco[aria-pressed="true"]{background:#c62828;color:#fff;border-color:#c62828}
 .period{font-weight:800;font-size:20px;margin:18px 0 10px;color:#fff}.table-wrap{border:3px solid #fff;border-radius:18px;overflow:hidden;background:#0a2a6b;box-shadow:0 14px 34px rgba(0,0,0,.5);color:#172033}
 table{width:100%;border-collapse:collapse;font-size:clamp(15px,2.4vw,19px)}th{background:#0a2a6b;color:#fff;text-align:left;padding:13px 16px;border-bottom:3px solid #fff}td{padding:11px 16px;border-top:2px solid #fff;border-right:2px solid #fff}th:last-child,td:last-child{text-align:right;font-variant-numeric:tabular-nums;border-right:0}.pos{width:76px;font-weight:800}.zone-green td{background:var(--green)}.zone-yellow td{background:var(--yellow)}.zone-red td{background:var(--red)}tr.cipmoto td{font-weight:900;box-shadow:inset 0 2px 0 #000,inset 0 -2px 0 #000}tr.cipmoto td:first-child{box-shadow:inset 3px 0 0 #000,inset 0 2px 0 #000,inset 0 -2px 0 #000}tr.cipmoto td:last-child{box-shadow:inset -3px 0 0 #000,inset 0 2px 0 #000,inset 0 -2px 0 #000}tfoot td{background:#0a2a6b;color:#fff;font-weight:900}
 .charts{display:grid;grid-template-columns:1.25fr .75fr;gap:18px;margin-top:22px}.card{background:var(--card);border:1px solid var(--line);border-radius:0;padding:18px}.card h2{font-size:17px;margin:0 0 14px;color:#fff}.bar-row{display:grid;grid-template-columns:92px 1fr 42px;gap:9px;align-items:center;margin:6px 0;font-size:13px}.bar-track{height:15px;background:#232d45;border-radius:0;overflow:hidden}.bar{height:100%;background:var(--blue);border-radius:0}.bar.cipmoto{background:#000;box-shadow:inset 0 0 0 1px #f5c518}.bar-row strong{text-align:right}
@@ -151,7 +151,7 @@ function render(){
 }
 const selector=document.getElementById('selector');
 periods.forEach((p,i)=>{
- const b=document.createElement('button');b.type='button';b.textContent=p.label;b.setAttribute('aria-pressed',i===0?'true':'false');
+ const b=document.createElement('button');b.type='button';b.textContent=p.label;b.setAttribute('aria-pressed',i===0?'true':'false');if(p.months.length===1&&(p.months[0]===3||p.months[0]===7))b.classList.add('asas-de-aco');
  b.onclick=()=>{period=p;[...selector.children].forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');render()};
  selector.appendChild(b);
 });
