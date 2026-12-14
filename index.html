@@ -156,7 +156,7 @@ const selector=document.getElementById('selector');
 const selectorGroups=[
  {title:'Meses',items:periods.slice(1,13)},
  {title:'Acumulado',items:periods.slice(13,25)},
- {title:'Tri / Sem',items:[...periods.slice(25,29),periods[0],...periods.slice(29)]}
+ {title:'Tri / Sem',items:[...periods.slice(25),periods[0]]}
 ];
 selectorGroups.forEach(group=>{
  const col=document.createElement('div');col.className='selector-group';
