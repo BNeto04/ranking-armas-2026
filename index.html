@@ -31,7 +31,7 @@ table{width:100%;border-collapse:collapse;font-size:clamp(15px,2.4vw,19px)}th{ba
     <img class="emblem" src="assets/emblema-cipmoto.png" alt="Emblema da CIPMOTO">
     <div class="title">
       <h1>Ranking de Armas 2026</h1>
-      <p class="sub">Armas industriais apreendidas · Fonte DIRESP · dezembro parcial até 11/12/2026</p>
+      <p class="sub" id="subTitle">Armas industriais apreendidas · Fonte DIRESP</p>
     </div>
     <img class="eagle" src="assets/aguia.png" alt="Águia da CIPMOTO">
   </header>
@@ -96,13 +96,13 @@ table{width:100%;border-collapse:collapse;font-size:clamp(15px,2.4vw,19px)}th{ba
 <script>
 const SHEET_ID='1l5GlJZI2JKAlcfDLvN1fQDqIXgLB3f_8tNjhmKdrDbI';
 const MONTHS=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
-const DEC_FRACTION=11/31;
+let D1_LABEL=''; let DEC_FRACTION=1; function setSourceDate(label){const m=String(label||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); if(!m) return false; const day=Math.min(31,Math.max(1,Number(m[1]))); D1_LABEL=String(day).padStart(2,'0')+'/'+m[2].padStart(2,'0'); DEC_FRACTION=day/31; document.getElementById('subTitle').textContent='Armas industriais apreendidas · Fonte DIRESP · dezembro parcial até '+D1_LABEL+'/'+m[3]; const dez=periods.find(x=>x.months.length===1&&x.months[0]===11); if(dez) dez.title='DEZ* — PARCIAL ATÉ '+D1_LABEL; return true;}
 const ASAS_DE_ACO={3:'26 armas no dia da operação (24/04) + 1 artesanal',7:'36 armas no dia da operação (28/08)'};
 let units=JSON.parse(document.getElementById('fallbackData').textContent);
 let period={label:'Ano todo',title:'ANO TODO 2026',months:[0,1,2,3,4,5,6,7,8,9,10,11]};
 const periods=[
  {label:'Ano todo',title:'ANO TODO 2026',months:[0,1,2,3,4,5,6,7,8,9,10,11]},
- ...MONTHS.map((m,i)=>({label:m+(i===11?'*':''),title:m+(i===11?'* — PARCIAL ATÉ 11/12':''),months:[i],asas:ASAS_DE_ACO[i]})),
+ ...MONTHS.map((m,i)=>({label:m+(i===11?'*':''),title:m+(i===11?'*':''),months:[i],asas:ASAS_DE_ACO[i]})),
  ...MONTHS.map((m,i)=>({label:'Acum. '+m,title:'ACUMULADO ATÉ '+m+(i===11?'*':''),months:Array.from({length:i+1},(_,k)=>k)})),
  {label:'1º tri',title:'1º TRIMESTRE',months:[0,1,2]},{label:'2º tri',title:'2º TRIMESTRE',months:[3,4,5]},
  {label:'3º tri',title:'3º TRIMESTRE',months:[6,7,8]},{label:'4º tri',title:'4º TRIMESTRE*',months:[9,10,11]},
@@ -156,7 +156,7 @@ function render(){
  document.getElementById('cipValue').textContent=fmt(cip.qtd);
  document.getElementById('cipMeta').textContent=`${cipPos}º no período · meta ${fmt1(cip.meta)} · ${fmt1(cip.qtd/cip.meta*100)}% da meta`;
  document.getElementById('cipProjection').textContent=fmt(cip.projection);
- document.getElementById('cipProjectionNote').textContent=period.months.includes(11)?'Projeção linear do período, considerando dezembro até 11/12.':'Período fechado: projeção igual ao realizado.';
+ document.getElementById('cipProjectionNote').textContent=period.months.includes(11)?'Projeção linear do período, considerando dezembro até '+(D1_LABEL||'a data da fonte')+'.':'Período fechado: projeção igual ao realizado.';
  document.getElementById('allValue').textContent=fmt(total);
  document.getElementById('allMeta').textContent=`Meta do período ${fmt1(totalMeta)} · ${fmt1(total/totalMeta*100)}% · projeção ${fmt(totalProjection)}`;
  document.getElementById('detailBody').innerHTML=rows.map(r=>`<tr${r.name==='CIPMOTO'?' style="font-weight:900"':''}><td>${r.name}</td><td>${fmt(r.qtd)}</td><td>${fmt1(r.meta)}</td><td>${fmt1(r.qtd/r.meta*100)}%</td><td>${fmt(r.projection)}</td></tr>`).join('');
@@ -205,6 +205,8 @@ async function loadSheet(){
    if(months.length===12&&meta>0){byName.get(name).months=months;byName.get(name).meta=meta;found++}
   }
   if(found!==units.length) throw new Error('linhas incompletas');
+  const note=json.table.rows.map(r=>(r.c||[]).map(c=>c?.v).filter(v=>typeof v==='string').join(' ')).find(t=>/dezembro parcial até/i.test(t));
+  if(!setSourceDate(note)) throw new Error('data da fonte ausente na planilha');
   document.getElementById('sourceNote').textContent='Fonte ao vivo: planilha Google “Mensal e Metas”. Atualizou a planilha, atualizou a página.';
   render();
  }catch(e){
