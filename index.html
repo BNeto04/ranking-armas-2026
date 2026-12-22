@@ -77,26 +77,26 @@ table{width:100%;border-collapse:collapse;font-size:clamp(15px,2.4vw,19px)}th{ba
 
 <script id="fallbackData" type="application/json">
 [
-{"name":"1º BIESP","months":[18,13,21,14,18,19,18,17,28,9,15,9],"meta":205},
-{"name":"2º BIESP","months":[12,17,12,9,10,9,10,12,12,16,17,7],"meta":122},
-{"name":"BEPI","months":[14,25,25,38,24,27,28,25,27,42,21,2],"meta":287},
-{"name":"BOPE","months":[1,5,2,2,7,9,2,2,0,2,2,3],"meta":34},
-{"name":"BPCHOQUE","months":[2,1,1,2,2,1,1,1,1,1,1,2],"meta":34},
-{"name":"BPGD","months":[6,4,6,5,6,5,7,7,7,5,7,2],"meta":89},
-{"name":"BPRP","months":[11,9,14,17,21,17,27,24,22,28,27,7],"meta":149},
-{"name":"BPRV","months":[14,12,9,10,15,13,14,12,9,10,19,3],"meta":187},
-{"name":"BPTRAN","months":[6,5,2,7,6,2,4,5,10,5,8,5],"meta":63},
-{"name":"BPTUR","months":[2,3,0,2,4,1,2,1,1,0,1,0],"meta":17},
-{"name":"CIPCÃES","months":[3,0,2,0,1,1,1,2,0,1,0,1],"meta":30},
-{"name":"CIPMOTO","months":[17,24,23,40,27,21,31,49,30,43,24,7],"meta":276},
-{"name":"BPA","months":[10,12,10,10,9,10,10,13,12,12,23,7],"meta":144},
-{"name":"RPMON","months":[2,3,2,1,1,1,1,2,1,1,1,0],"meta":12}
+{"name":"1º BIESP","months":[18,13,21,14,18,19,18,17,28,9,15,19],"meta":208},
+{"name":"2º BIESP","months":[12,17,12,9,10,9,10,12,12,16,17,9],"meta":124},
+{"name":"BEPI","months":[14,25,25,38,24,27,28,25,27,42,21,10],"meta":288},
+{"name":"BOPE","months":[1,5,2,2,7,9,2,2,0,2,2,3],"meta":32},
+{"name":"BPCHOQUE","months":[2,1,1,2,2,1,1,1,1,1,1,3],"meta":32},
+{"name":"BPGD","months":[6,4,6,5,6,5,7,7,7,5,7,5],"meta":88},
+{"name":"BPRP","months":[11,9,14,17,21,17,27,24,22,28,27,26],"meta":148},
+{"name":"BPRV","months":[14,12,9,10,15,13,14,12,9,10,19,4],"meta":184},
+{"name":"BPTRAN","months":[6,5,2,7,6,2,4,5,10,5,8,5],"meta":60},
+{"name":"BPTUR","months":[2,3,0,2,4,1,2,1,1,0,1,1],"meta":16},
+{"name":"CIPCÃES","months":[3,0,2,0,1,1,1,2,0,1,0,1],"meta":28},
+{"name":"CIPMOTO","months":[17,24,23,40,27,21,31,49,30,43,24,12],"meta":276},
+{"name":"BPA","months":[10,12,10,10,9,10,10,13,12,12,23,15],"meta":144},
+{"name":"RPMON","months":[2,3,2,1,1,1,1,2,1,1,1,1],"meta":12}
 ]
 </script>
 <script>
 const SHEET_ID='1l5GlJZI2JKAlcfDLvN1fQDqIXgLB3f_8tNjhmKdrDbI';
 const MONTHS=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
-let D1_LABEL=''; let DEC_FRACTION=1; function setSourceDate(label){const m=String(label||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); if(!m) return false; const day=Math.min(31,Math.max(1,Number(m[1]))); D1_LABEL=String(day).padStart(2,'0')+'/'+m[2].padStart(2,'0'); DEC_FRACTION=day/31; document.getElementById('subTitle').textContent='Armas industriais apreendidas · Fonte DIRESP · dezembro parcial até '+D1_LABEL+'/'+m[3]; const dez=periods.find(x=>x.months.length===1&&x.months[0]===11); if(dez) dez.title='DEZ* — PARCIAL ATÉ '+D1_LABEL; return true;}
+let D1_LABEL=''; let DEC_FRACTION=1; function setSourceDate(label){const m=String(label||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); if(!m) return false; const day=Math.min(31,Math.max(1,Number(m[1]))); D1_LABEL=String(day).padStart(2,'0')+'/'+m[2].padStart(2,'0'); DEC_FRACTION=day/31; document.getElementById('subTitle').textContent=/sem data de corte/i.test(label)?'Armas industriais apreendidas · Fonte DIRESP · lida em '+D1_LABEL+'/'+m[3]+' · fonte sem data de corte citada':'Armas industriais apreendidas · Fonte DIRESP · dezembro parcial até '+D1_LABEL+'/'+m[3]; const dez=periods.find(x=>x.months.length===1&&x.months[0]===11); if(dez) dez.title=/sem data de corte/i.test(label)?'DEZ* — LIDA EM '+D1_LABEL:'DEZ* — PARCIAL ATÉ '+D1_LABEL; return true;}
 const ASAS_DE_ACO={3:'26 armas no dia da operação (24/04) + 1 artesanal',7:'36 armas no dia da operação (28/08)'};
 let units=JSON.parse(document.getElementById('fallbackData').textContent);
 let period={label:'Ano todo',title:'ANO TODO 2026',months:[0,1,2,3,4,5,6,7,8,9,10,11]};
@@ -210,7 +210,7 @@ async function loadSheet(){
   document.getElementById('sourceNote').textContent='Fonte ao vivo: planilha Google “Mensal e Metas”. Atualizou a planilha, atualizou a página.';
   render();
  }catch(e){
-  document.getElementById('sourceNote').textContent='Fonte de reserva: dados DIRESP conferidos em 13/12/2026, embutidos na página. A leitura ao vivo da planilha falhou.';
+  document.getElementById('sourceNote').textContent='Fonte de reserva: dados DIRESP lidos em 21/12/2026, embutidos na página. A leitura ao vivo da planilha falhou.';
  }
 }
 loadSheet();
